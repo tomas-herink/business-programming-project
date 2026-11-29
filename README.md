@@ -41,7 +41,7 @@ Flask is the only external Python package. Bootstrap is loaded in the browser fr
 ```
 app.py                  Application routes, validation, and database code
 requirements.txt        Python packages to install
-tickets.db              Created automatically on startup (not stored in Git)
+tickets.db              SQLite database, included in the repository
 templates/              HTML pages
 static/style.css        Ticket status colours and description spacing
 static/script.js        Description character counter
@@ -49,7 +49,7 @@ static/script.js        Description character counter
 
 ## How the database works
 
-The file `tickets.db` is a SQLite database. It is created in the project folder the first time the application starts. There is one table, `tickets`, with these columns:
+The file `tickets.db` is a SQLite database. It is included in the repository, so the saved tickets are available after cloning. If the file is missing, the application creates it in the project folder when it starts. There is one table, `tickets`, with these columns:
 
 | Column | Type | Notes |
 | --- | --- | --- |

@@ -1,6 +1,3 @@
-# Generated SQLite database
-tickets.db
-
 # Python cache files
 __pycache__/
 *.pyc
