@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Tickets - Support Tickets{% endblock %}
+
+{% block content %}
+<h1>Tickets</h1>
+
+{% if tickets %}
+<table>
+    <thead>
+        <tr>
+            <th>Ticket ID</th>
+            <th>Customer name</th>
+            <th>Subject</th>
+            <th>Status</th>
+            <th>View</th>
+            <th>Edit</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.name }}</td>
+            <td>{{ ticket.subject }}</td>
+            <td class="status-{{ ticket.status|lower }}">{{ ticket.status }}</td>
+            <td><a href="/tickets/{{ ticket.id }}">View</a></td>
+            <td><a href="/tickets/{{ ticket.id }}/edit">Edit</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No tickets have been submitted yet.</p>
+{% endif %}
+{% endblock %}

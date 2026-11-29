@@ -5,7 +5,7 @@
 import re
 import sqlite3
 
-from flask import Flask, redirect, render_template, request
+from flask import Flask, abort, redirect, render_template, request
 
 app = Flask(__name__)
 
@@ -99,6 +99,33 @@ def create_ticket():
             return redirect("/tickets")
 
     return render_template("create_ticket.html", error=error, form_data=form_data)
+
+
+# GET /tickets shows every ticket in a table.
+@app.route("/tickets")
+def list_tickets():
+    connection = get_db_connection()
+    tickets = connection.execute(
+        "SELECT id, name, subject, status FROM tickets ORDER BY id"
+    ).fetchall()
+    connection.close()
+    return render_template("tickets.html", tickets=tickets)
+
+
+# GET /tickets/<id> shows one ticket, or 404 if that id does not exist.
+@app.route("/tickets/<int:ticket_id>")
+def ticket_detail(ticket_id):
+    connection = get_db_connection()
+    ticket = connection.execute(
+        "SELECT * FROM tickets WHERE id = ?",
+        (ticket_id,),
+    ).fetchone()
+    connection.close()
+
+    if ticket is None:
+        abort(404)
+
+    return render_template("ticket_detail.html", ticket=ticket)
 
 
 if __name__ == "__main__":
