@@ -10,7 +10,7 @@
 <p><strong>Subject:</strong> {{ ticket.subject }}</p>
 <p><strong>Status:</strong> <span class="status-{{ ticket.status|lower }}">{{ ticket.status }}</span></p>
 <p><strong>Description:</strong></p>
-<p>{{ ticket.description }}</p>
+<p class="description">{{ ticket.description }}</p>
 
 <p>
     <a href="/tickets/{{ ticket.id }}/edit">Edit ticket</a>
