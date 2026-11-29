@@ -1,95 +1,81 @@
 # Customer Support Ticket Web App
 
-Customers need a simple way to send a support request and see whether it is still open or has been resolved. This small web application stores those requests and lets someone update them.
+A small Flask web application for collecting and managing customer support requests.
+Users can read about the support service, submit a ticket, see the list of tickets,
+open a ticket's detail page and edit it, including changing its status
+(Open, In Progress or Resolved).
 
-It is a local educational prototype for a Business Programming assignment. It is not intended for public production deployment.
+**Technologies:** Python, Flask, SQLite, HTML, CSS and JavaScript.
 
-## Purpose
+## How to run
 
-The application shows a basic web workflow:
+You need Python 3.10 or newer.
 
-- A customer submits a support ticket.
-- The ticket is stored with the status Open.
-- Anyone using the application can view the tickets.
-- A ticket can be updated and marked Resolved.
+1. Open a terminal in this folder (`support-ticket-app`).
+2. (Optional) Create and activate a virtual environment:
+   - Windows: `python -m venv venv` then `venv\Scripts\activate`
+   - macOS/Linux: `python3 -m venv venv` then `source venv/bin/activate`
+3. Install the packages:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Start the app:
+   ```
+   python app.py
+   ```
+5. Open <http://127.0.0.1:5000> in a web browser.
 
-There are no user accounts. Anyone who opens the site on this computer can create and edit tickets.
+The database file `tickets.db` is created automatically the first time the app runs.
+The included `tickets.db` already holds a few sample tickets. Delete it to start with an empty database.
 
-## Technologies
+## How to run the tests
 
-- Python 3
-- Flask
-- SQLite, through Python's built-in `sqlite3` module
-- HTML pages rendered with Jinja templates
-- Bootstrap 5, loaded from a CDN for layout and form styling
-- A small local stylesheet for ticket status colours
-- A small amount of JavaScript
+```
+python -m pytest -v
+```
 
-Flask is the only external Python package. Bootstrap is loaded in the browser from a CDN, so it does not need to be installed.
-
-## Main functionality
-
-- A homepage explains what the application does.
-- A form creates a ticket. Name, email, subject, and description are required.
-- A table lists every ticket.
-- A detail page shows one ticket.
-- An edit form updates the ticket. Status can be Open or Resolved.
-- The description box shows a live character count.
+The 11 automated tests use a temporary database, so they never change `tickets.db`.
 
 ## Project structure
 
 ```
-app.py                  Application routes, validation, and database code
-requirements.txt        Python packages to install
-tickets.db              SQLite database, included in the repository
-templates/              HTML pages
-static/style.css        Ticket status colours and description spacing
-static/script.js        Description character counter
+support-ticket-app/
+├── app.py               Flask routes, database and validation logic
+├── tickets.db           SQLite database (one table: ticket)
+├── requirements.txt     Python packages needed
+├── test_app.py          Automated tests (pytest)
+├── static/
+│   ├── style.css        Styling for all pages
+│   └── script.js        Character counter and form validation
+└── templates/
+    ├── base.html        Shared layout: header, navigation, footer
+    ├── index.html       About the support service
+    ├── tickets.html     List of all tickets
+    ├── ticket_detail.html   One ticket in full
+    ├── ticket_form.html     Create and edit form (shared)
+    └── 404.html         "Ticket not found" page
 ```
 
-## How the database works
+## Pages
 
-The file `tickets.db` is a SQLite database. It is included in the repository, so the saved tickets are available after cloning. If the file is missing, the application creates it in the project folder when it starts. There is one table, `tickets`, with these columns:
+| Page | Address | What it does |
+|---|---|---|
+| About | `/` | Explains the support service |
+| Ticket list | `/tickets` | Shows all tickets, newest first |
+| New ticket | `/tickets/new` | Form to submit a ticket |
+| Ticket detail | `/tickets/<id>` | Shows one ticket in full |
+| Edit ticket | `/tickets/<id>/edit` | Form to change a ticket and its status |
+
+## Database
+
+One table, `ticket`:
 
 | Column | Type | Notes |
-| --- | --- | --- |
-| id | INTEGER PRIMARY KEY AUTOINCREMENT | Ticket number |
-| name | TEXT NOT NULL | Customer name |
-| email | TEXT NOT NULL | Email address |
-| subject | TEXT NOT NULL | Short subject |
-| description | TEXT NOT NULL | Request details |
-| status | TEXT NOT NULL DEFAULT 'Open' | Open or Resolved |
-
-The application uses short SQL statements: `CREATE TABLE IF NOT EXISTS`, `INSERT`, `SELECT`, and `UPDATE`. User input is passed separately from the SQL text so it is not treated as part of the command.
-
-Stopping the application does not delete the database file, so tickets are still there the next time it starts.
-
-## How the pieces work together
-
-The browser requests a page, such as the homepage or the ticket form. Flask, running in Python, receives that request and decides which function should handle it. That function reads or writes the SQLite database when a ticket is involved, then asks Jinja to fill an HTML template. The browser displays the HTML. Bootstrap supplies the page layout, and `style.css` colours an open ticket orange and a resolved ticket green. On the create and edit pages, `script.js` listens to the description box and updates the character count in the page. No separate web server or build step is required. An internet connection is needed the first time the browser downloads Bootstrap.
-
-## Install and run on Windows
-
-Open a terminal in this project folder.
-
-```
-python -m venv venv
-venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
-```
-
-## Install and run on macOS or Linux
-
-Open a terminal in this project folder.
-
-```
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python app.py
-```
-
-Then open [http://127.0.0.1:5000](http://127.0.0.1:5000) in a browser. No other configuration is required.
-
-Press Ctrl+C in the terminal to stop the application.
+|---|---|---|
+| id | INTEGER | Primary key, added automatically |
+| name | TEXT | Required |
+| email | TEXT | Required, must look like an email address |
+| subject | TEXT | Required, up to 100 characters |
+| description | TEXT | Required, up to 1000 characters |
+| status | TEXT | Open, In Progress or Resolved (new tickets start as Open) |
+| created_at | TEXT | Date and time the ticket was submitted |

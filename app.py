@@ -1,196 +1,219 @@
-# Customer Support Ticket web application.
-# Flask receives browser requests and returns HTML pages.
-# SQLite stores the tickets in a single local database file.
+"""Customer Support Ticket Web App.
 
+A small Flask application that lets users submit support tickets,
+see all tickets, open and edit a ticket,including its status.
+Data is stored in a SQLite table called `ticket`.
+"""
+
+import os
 import re
 import sqlite3
+from datetime import datetime
 
-from flask import Flask, abort, redirect, render_template, request
+from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
 
+# To ensure that the database is always found next to app.py, regardless of where the app is run from
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# creates the web app called 'app'
 app = Flask(__name__)
+app.config["DATABASE"] = os.path.join(BASE_DIR, "tickets.db")
+app.config["SECRET_KEY"] = "change-this-key-for-real-use"
 
-# The database file is created in the project folder when the app starts.
-DATABASE = "tickets.db"
+# The possible status values of a ticket.
+STATUSES = ["Open", "In Progress", "Resolved"]
+
+# Length limits shared with the JavaScript checks.
+MAX_SUBJECT = 100
+MAX_DESCRIPTION = 1000
+
+# to check that emails look like emails.
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+# ---------------------------------------------------------------------------
+# Database helpers
+# ---------------------------------------------------------------------------
+
+def get_db():
+    """Open one database connection per request and reuse it."""
+    if "db" not in g:
+        g.db = sqlite3.connect(app.config["DATABASE"])
+        g.db.row_factory = sqlite3.Row  # lets us use row["name"]
+    return g.db
 
 
-def get_db_connection():
-    """Open a connection to the SQLite database."""
-    connection = sqlite3.connect(DATABASE)
-    # Rows can be read by column name, for example ticket["subject"].
-    connection.row_factory = sqlite3.Row
-    return connection
+@app.teardown_appcontext
+def close_db(exception=None):
+    """Close the connection when the request finishes."""
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
 
 
 def init_db():
-    """Create the tickets table if it does not already exist."""
-    connection = get_db_connection()
-    # One table holds every support ticket. New tickets start as Open.
-    connection.execute(
+    """Create the ticket table if it does not exist yet."""
+    db = sqlite3.connect(app.config["DATABASE"])
+    db.execute(
         """
-        CREATE TABLE IF NOT EXISTS tickets (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT NOT NULL,
-            subject TEXT NOT NULL,
+        CREATE TABLE IF NOT EXISTS ticket (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            name        TEXT NOT NULL,
+            email       TEXT NOT NULL,
+            subject     TEXT NOT NULL,
             description TEXT NOT NULL,
-            status TEXT NOT NULL DEFAULT 'Open'
+            status      TEXT NOT NULL DEFAULT 'Open',
+            created_at  TEXT NOT NULL
         )
         """
     )
-    connection.commit()
-    connection.close()
+    db.commit()
+    db.close()
 
 
-def is_valid_email(email):
-    """Return True when the address looks like name@example.com."""
-    pattern = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-    return re.fullmatch(pattern, email) is not None
+def get_ticket_or_404(ticket_id):
+    """Fetch one ticket or show a 'Not Found' page if it does not exist."""
+    ticket = get_db().execute(
+        "SELECT * FROM ticket WHERE id = ?", (ticket_id,)
+    ).fetchone()
+    if ticket is None:
+        abort(404)
+    return ticket
 
 
-# GET / shows the homepage.
+# ---------------------------------------------------------------------------
+# Validation (server side; the browser also checks with JavaScript)
+# ---------------------------------------------------------------------------
+
+def validate_ticket(form, check_status=False):
+    """Return a list of error messages. An empty list means the data is valid."""
+    errors = []
+    name = form.get("name", "").strip()
+    email = form.get("email", "").strip()
+    subject = form.get("subject", "").strip()
+    description = form.get("description", "").strip()
+
+    if not name:
+        errors.append("Name is required.")
+    if not email:
+        errors.append("Email is required.")
+    elif not EMAIL_PATTERN.match(email):
+        errors.append("Please enter a valid email address.")
+    if not subject:
+        errors.append("Subject is required.")
+    elif len(subject) > MAX_SUBJECT:
+        errors.append(f"Subject must be {MAX_SUBJECT} characters or fewer.")
+    if not description:
+        errors.append("Description is required.")
+    elif len(description) > MAX_DESCRIPTION:
+        errors.append(f"Description must be {MAX_DESCRIPTION} characters or fewer.")
+    if check_status and form.get("status") not in STATUSES:
+        errors.append("Please choose a valid status.")
+    return errors
+
+
+# ---------------------------------------------------------------------------
+# Routes (pages)
+# ---------------------------------------------------------------------------
+
 @app.route("/")
-def home():
+def index():
+    """Page explaining the support service."""
     return render_template("index.html")
 
 
-# GET /tickets/new shows the form. POST /tickets/new saves a ticket.
-@app.route("/tickets/new", methods=["GET", "POST"])
-def create_ticket():
-    error = None
-    # These values refill the form if the user needs to correct a mistake.
-    form_data = {
-        "name": "",
-        "email": "",
-        "subject": "",
-        "description": "",
-    }
-
-    # POST means the user submitted the form.
-    if request.method == "POST":
-        form_data["name"] = request.form.get("name", "").strip()
-        form_data["email"] = request.form.get("email", "").strip()
-        form_data["subject"] = request.form.get("subject", "").strip()
-        form_data["description"] = request.form.get("description", "").strip()
-
-        if (
-            form_data["name"] == ""
-            or form_data["email"] == ""
-            or form_data["subject"] == ""
-            or form_data["description"] == ""
-        ):
-            error = "All fields are required."
-        elif not is_valid_email(form_data["email"]):
-            error = "Please enter a valid email address."
-        else:
-            connection = get_db_connection()
-            # The ? placeholders keep user input out of the SQL text.
-            # Status is omitted so the database default "Open" is used.
-            connection.execute(
-                "INSERT INTO tickets (name, email, subject, description) VALUES (?, ?, ?, ?)",
-                (
-                    form_data["name"],
-                    form_data["email"],
-                    form_data["subject"],
-                    form_data["description"],
-                ),
-            )
-            connection.commit()
-            connection.close()
-            return redirect("/tickets")
-
-    return render_template("create_ticket.html", error=error, form_data=form_data)
-
-
-# GET /tickets shows every ticket in a table.
 @app.route("/tickets")
 def list_tickets():
-    connection = get_db_connection()
-    tickets = connection.execute(
-        "SELECT id, name, subject, status FROM tickets ORDER BY id"
+    """Page listing all submitted tickets, newest first."""
+    tickets = get_db().execute(
+        "SELECT id, name, subject, status, created_at FROM ticket ORDER BY id DESC"
     ).fetchall()
-    connection.close()
     return render_template("tickets.html", tickets=tickets)
 
 
-# GET /tickets/<id> shows one ticket, or 404 if that id does not exist.
+@app.route("/tickets/new", methods=["GET", "POST"])
+def new_ticket():
+    """Show the create form (GET) or save a new ticket (POST)."""
+    if request.method == "POST":
+        errors = validate_ticket(request.form)
+        if errors:
+            for message in errors:
+                flash(message, "error")
+            return render_template("ticket_form.html", ticket=request.form, mode="new"), 400
+
+        db = get_db()
+        cursor = db.execute(
+            """INSERT INTO ticket (name, email, subject, description, status, created_at)
+               VALUES (?, ?, ?, ?, 'Open', ?)""",
+            (
+                request.form["name"].strip(),
+                request.form["email"].strip(),
+                request.form["subject"].strip(),
+                request.form["description"].strip(),
+                datetime.now().strftime("%Y-%m-%d %H:%M"),
+            ),
+        )
+        db.commit()
+        flash(f"Thank you! Ticket #{cursor.lastrowid} has been submitted.", "success")
+        return redirect(url_for("ticket_detail", ticket_id=cursor.lastrowid))
+
+    return render_template("ticket_form.html", ticket={}, mode="new")
+
+
 @app.route("/tickets/<int:ticket_id>")
 def ticket_detail(ticket_id):
-    connection = get_db_connection()
-    ticket = connection.execute(
-        "SELECT * FROM tickets WHERE id = ?",
-        (ticket_id,),
-    ).fetchone()
-    connection.close()
-
-    if ticket is None:
-        abort(404)
-
+    """Detail page for one ticket."""
+    ticket = get_ticket_or_404(ticket_id)
     return render_template("ticket_detail.html", ticket=ticket)
 
 
-# GET /tickets/<id>/edit shows the form. POST saves the changes.
 @app.route("/tickets/<int:ticket_id>/edit", methods=["GET", "POST"])
 def edit_ticket(ticket_id):
-    connection = get_db_connection()
-    ticket = connection.execute(
-        "SELECT * FROM tickets WHERE id = ?",
-        (ticket_id,),
-    ).fetchone()
+    """Show the edit form (GET) or save the changes (POST)."""
+    ticket = get_ticket_or_404(ticket_id)
 
-    if ticket is None:
-        connection.close()
-        abort(404)
-
-    error = None
-
-    # POST means the user submitted the edited ticket.
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        email = request.form.get("email", "").strip()
-        subject = request.form.get("subject", "").strip()
-        description = request.form.get("description", "").strip()
-        status = request.form.get("status", "").strip()
+        errors = validate_ticket(request.form, check_status=True)
+        if errors:
+            for message in errors:
+                flash(message, "error")
+            data = dict(request.form, id=ticket_id)
+            return render_template("ticket_form.html", ticket=data, mode="edit",
+                                   statuses=STATUSES), 400
 
-        if (
-            name == ""
-            or email == ""
-            or subject == ""
-            or description == ""
-            or status == ""
-        ):
-            error = "All fields are required."
-        elif not is_valid_email(email):
-            error = "Please enter a valid email address."
-        elif status not in ("Open", "Resolved"):
-            error = "Status must be Open or Resolved."
-        else:
-            connection.execute(
-                """
-                UPDATE tickets
-                SET name = ?, email = ?, subject = ?, description = ?, status = ?
-                WHERE id = ?
-                """,
-                (name, email, subject, description, status, ticket_id),
-            )
-            connection.commit()
-            connection.close()
-            return redirect(f"/tickets/{ticket_id}")
+        db = get_db()
+        db.execute(
+            """UPDATE ticket
+               SET name = ?, email = ?, subject = ?, description = ?, status = ?
+               WHERE id = ?""",
+            (
+                request.form["name"].strip(),
+                request.form["email"].strip(),
+                request.form["subject"].strip(),
+                request.form["description"].strip(),
+                request.form["status"],
+                ticket_id,
+            ),
+        )
+        db.commit()
+        flash(f"Ticket #{ticket_id} has been updated.", "success")
+        return redirect(url_for("ticket_detail", ticket_id=ticket_id))
 
-        # Show the values just submitted when validation fails.
-        ticket = {
-            "id": ticket_id,
-            "name": name,
-            "email": email,
-            "subject": subject,
-            "description": description,
-            "status": status,
-        }
+    return render_template("ticket_form.html", ticket=ticket, mode="edit", statuses=STATUSES)
 
-    connection.close()
-    return render_template("edit_ticket.html", ticket=ticket, error=error)
 
+@app.errorhandler(404)
+def not_found(error):
+    return render_template("404.html"), 404
+
+
+@app.context_processor
+def limits():
+    """Make the length limits available in every template."""
+    return {"MAX_SUBJECT": MAX_SUBJECT, "MAX_DESCRIPTION": MAX_DESCRIPTION}
+
+
+# Make sure the table exists whenever the app starts.
+init_db()
 
 if __name__ == "__main__":
-    init_db()
-    # Start the local development server at http://127.0.0.1:5000.
     app.run(debug=True)

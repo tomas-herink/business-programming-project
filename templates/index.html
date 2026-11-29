@@ -1,25 +1,35 @@
 {% extends "base.html" %}
-
-{% block title %}Home - Support Tickets{% endblock %}
-
+{% block title %}About{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-body p-4 p-md-5">
-                <h1 class="card-title h2">Customer Support Tickets</h1>
-                <p class="lead">
-                    This application lets customers submit a support request and then
-                    track whether it is still open or has been resolved.
-                </p>
-                <p>
-                    Choose Create Ticket to send a new request, or View Tickets to see
-                    every request and its status.
-                </p>
-                <a class="btn btn-primary" href="/tickets/new">Create Ticket</a>
-                <a class="btn btn-outline-primary" href="/tickets">View Tickets</a>
-            </div>
-        </div>
+<section class="hero">
+    <h1>Customer support, all in one place</h1>
+    <p>Have a problem with an order, a product or your account? Send us a support ticket and
+       our team will look into it. Every request is recorded, so nothing gets lost in an inbox.</p>
+    <a class="button" href="{{ url_for('new_ticket') }}">Submit a ticket</a>
+    <a class="button button-secondary" href="{{ url_for('list_tickets') }}">View tickets</a>
+</section>
+
+<section class="steps">
+    <div class="card">
+        <h2>1. Submit</h2>
+        <p>Fill in your name, email, a short subject and a description of the issue.</p>
     </div>
-</div>
+    <div class="card">
+        <h2>2. Track</h2>
+        <p>Your ticket appears in the ticket list with its current status:
+           <span class="badge badge-open">Open</span>,
+           <span class="badge badge-in-progress">In Progress</span> or
+           <span class="badge badge-resolved">Resolved</span>.</p>
+    </div>
+    <div class="card">
+        <h2>3. Update</h2>
+        <p>If anything changes, edit the ticket. When the issue is fixed, its status is set to Resolved.</p>
+    </div>
+</section>
+
+<section class="card info">
+    <h2>Service hours</h2>
+    <p>Our support team works Monday to Friday, 9:00 to 17:00. We aim to reply to every ticket
+       within one working day.</p>
+</section>
 {% endblock %}

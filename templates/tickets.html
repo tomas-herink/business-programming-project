@@ -1,43 +1,37 @@
 {% extends "base.html" %}
-
-{% block title %}Tickets - Support Tickets{% endblock %}
-
+{% block title %}Tickets{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h2 mb-0">Tickets</h1>
-    <a class="btn btn-primary" href="/tickets/new">Create Ticket</a>
+<div class="page-heading">
+    <h1>Support tickets</h1>
+    <a class="button" href="{{ url_for('new_ticket') }}">New ticket</a>
 </div>
 
 {% if tickets %}
-<div class="card shadow-sm">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
-                <tr>
-                    <th>Ticket ID</th>
-                    <th>Customer name</th>
-                    <th>Subject</th>
-                    <th>Status</th>
-                    <th>View</th>
-                    <th>Edit</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for ticket in tickets %}
-                <tr>
-                    <td>{{ ticket.id }}</td>
-                    <td>{{ ticket.name }}</td>
-                    <td>{{ ticket.subject }}</td>
-                    <td><span class="badge status-{{ ticket.status|lower }}">{{ ticket.status }}</span></td>
-                    <td><a class="btn btn-sm btn-outline-primary" href="/tickets/{{ ticket.id }}">View</a></td>
-                    <td><a class="btn btn-sm btn-outline-secondary" href="/tickets/{{ ticket.id }}/edit">Edit</a></td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+<table class="ticket-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Subject</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Created</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.id }}</td>
+            <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">{{ ticket.subject }}</a></td>
+            <td>{{ ticket.name }}</td>
+            <td><span class="badge badge-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+            <td>{{ ticket.created_at }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 {% else %}
-<div class="alert alert-secondary" role="alert">No tickets have been submitted yet.</div>
+<div class="card empty">
+    <p>No tickets yet. <a href="{{ url_for('new_ticket') }}">Submit the first one.</a></p>
+</div>
 {% endif %}
 {% endblock %}
