@@ -3,34 +3,41 @@
 {% block title %}Tickets - Support Tickets{% endblock %}
 
 {% block content %}
-<h1>Tickets</h1>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Tickets</h1>
+    <a class="btn btn-primary" href="/tickets/new">Create Ticket</a>
+</div>
 
 {% if tickets %}
-<table>
-    <thead>
-        <tr>
-            <th>Ticket ID</th>
-            <th>Customer name</th>
-            <th>Subject</th>
-            <th>Status</th>
-            <th>View</th>
-            <th>Edit</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for ticket in tickets %}
-        <tr>
-            <td>{{ ticket.id }}</td>
-            <td>{{ ticket.name }}</td>
-            <td>{{ ticket.subject }}</td>
-            <td class="status-{{ ticket.status|lower }}">{{ ticket.status }}</td>
-            <td><a href="/tickets/{{ ticket.id }}">View</a></td>
-            <td><a href="/tickets/{{ ticket.id }}/edit">Edit</a></td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Customer name</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>View</th>
+                    <th>Edit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.id }}</td>
+                    <td>{{ ticket.name }}</td>
+                    <td>{{ ticket.subject }}</td>
+                    <td><span class="badge status-{{ ticket.status|lower }}">{{ ticket.status }}</span></td>
+                    <td><a class="btn btn-sm btn-outline-primary" href="/tickets/{{ ticket.id }}">View</a></td>
+                    <td><a class="btn btn-sm btn-outline-secondary" href="/tickets/{{ ticket.id }}/edit">Edit</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% else %}
-<p>No tickets have been submitted yet.</p>
+<div class="alert alert-secondary" role="alert">No tickets have been submitted yet.</div>
 {% endif %}
 {% endblock %}

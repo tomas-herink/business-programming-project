@@ -3,13 +3,23 @@
 {% block title %}Home - Support Tickets{% endblock %}
 
 {% block content %}
-<h1>Customer Support Tickets</h1>
-<p>
-    This application lets customers submit a support request and then
-    track whether it is still open or has been resolved.
-</p>
-<p>
-    Choose <a href="/tickets/new">Create Ticket</a> to send a new request,
-    or <a href="/tickets">View Tickets</a> to see every request and its status.
-</p>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <h1 class="card-title h2">Customer Support Tickets</h1>
+                <p class="lead">
+                    This application lets customers submit a support request and then
+                    track whether it is still open or has been resolved.
+                </p>
+                <p>
+                    Choose Create Ticket to send a new request, or View Tickets to see
+                    every request and its status.
+                </p>
+                <a class="btn btn-primary" href="/tickets/new">Create Ticket</a>
+                <a class="btn btn-outline-primary" href="/tickets">View Tickets</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

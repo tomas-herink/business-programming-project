@@ -3,18 +3,33 @@
 {% block title %}Ticket {{ ticket.id }} - Support Tickets{% endblock %}
 
 {% block content %}
-<h1>Ticket {{ ticket.id }}</h1>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="h2 mb-0">Ticket {{ ticket.id }}</h1>
+                    <span class="badge status-{{ ticket.status|lower }}">{{ ticket.status }}</span>
+                </div>
 
-<p><strong>Customer name:</strong> {{ ticket.name }}</p>
-<p><strong>Email address:</strong> {{ ticket.email }}</p>
-<p><strong>Subject:</strong> {{ ticket.subject }}</p>
-<p><strong>Status:</strong> <span class="status-{{ ticket.status|lower }}">{{ ticket.status }}</span></p>
-<p><strong>Description:</strong></p>
-<p class="description">{{ ticket.description }}</p>
+                <dl class="row mb-4">
+                    <dt class="col-sm-3">Customer name</dt>
+                    <dd class="col-sm-9">{{ ticket.name }}</dd>
 
-<p>
-    <a href="/tickets/{{ ticket.id }}/edit">Edit ticket</a>
-    |
-    <a href="/tickets">Back to tickets</a>
-</p>
+                    <dt class="col-sm-3">Email address</dt>
+                    <dd class="col-sm-9">{{ ticket.email }}</dd>
+
+                    <dt class="col-sm-3">Subject</dt>
+                    <dd class="col-sm-9">{{ ticket.subject }}</dd>
+
+                    <dt class="col-sm-3">Description</dt>
+                    <dd class="col-sm-9 description">{{ ticket.description }}</dd>
+                </dl>
+
+                <a class="btn btn-primary" href="/tickets/{{ ticket.id }}/edit">Edit ticket</a>
+                <a class="btn btn-outline-secondary" href="/tickets">Back to tickets</a>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

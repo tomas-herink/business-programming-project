@@ -21,10 +21,11 @@ There are no user accounts. Anyone who opens the site on this computer can creat
 - Flask
 - SQLite, through Python's built-in `sqlite3` module
 - HTML pages rendered with Jinja templates
-- Plain CSS
+- Bootstrap 5, loaded from a CDN for layout and form styling
+- A small local stylesheet for ticket status colours
 - A small amount of JavaScript
 
-Flask is the only external Python package. The database, HTML, CSS, and JavaScript do not need extra libraries.
+Flask is the only external Python package. Bootstrap is loaded in the browser from a CDN, so it does not need to be installed.
 
 ## Main functionality
 
@@ -42,7 +43,7 @@ app.py                  Application routes, validation, and database code
 requirements.txt        Python packages to install
 tickets.db              Created automatically on startup (not stored in Git)
 templates/              HTML pages
-static/style.css        Page layout and colours
+static/style.css        Ticket status colours and description spacing
 static/script.js        Description character counter
 ```
 
@@ -65,7 +66,7 @@ Stopping the application does not delete the database file, so tickets are still
 
 ## How the pieces work together
 
-The browser requests a page, such as the homepage or the ticket form. Flask, running in Python, receives that request and decides which function should handle it. That function reads or writes the SQLite database when a ticket is involved, then asks Jinja to fill an HTML template. The browser displays the HTML and applies `style.css`. On the create and edit pages, `script.js` listens to the description box and updates the character count in the page. No separate web server or build step is required.
+The browser requests a page, such as the homepage or the ticket form. Flask, running in Python, receives that request and decides which function should handle it. That function reads or writes the SQLite database when a ticket is involved, then asks Jinja to fill an HTML template. The browser displays the HTML. Bootstrap supplies the page layout, and `style.css` colours an open ticket orange and a resolved ticket green. On the create and edit pages, `script.js` listens to the description box and updates the character count in the page. No separate web server or build step is required. An internet connection is needed the first time the browser downloads Bootstrap.
 
 ## Install and run on Windows
 
