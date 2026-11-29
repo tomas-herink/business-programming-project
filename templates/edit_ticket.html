@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Ticket {{ ticket.id }} - Support Tickets{% endblock %}
+
+{% block content %}
+<h1>Edit Ticket {{ ticket.id }}</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/tickets/{{ ticket.id }}/edit">
+    <label for="name">Customer name</label>
+    <input type="text" id="name" name="name" value="{{ ticket.name }}" required>
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" value="{{ ticket.email }}" required>
+
+    <label for="subject">Subject</label>
+    <input type="text" id="subject" name="subject" value="{{ ticket.subject }}" required>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="6" required>{{ ticket.description }}</textarea>
+    <p id="char-count">0 characters</p>
+
+    <label for="status">Status</label>
+    <select id="status" name="status" required>
+        <option value="Open" {% if ticket.status == "Open" %}selected{% endif %}>Open</option>
+        <option value="Resolved" {% if ticket.status == "Resolved" %}selected{% endif %}>Resolved</option>
+    </select>
+
+    <button type="submit">Save changes</button>
+</form>
+
+<p><a href="/tickets/{{ ticket.id }}">Back to ticket</a></p>
+{% endblock %}

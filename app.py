@@ -128,6 +128,68 @@ def ticket_detail(ticket_id):
     return render_template("ticket_detail.html", ticket=ticket)
 
 
+# GET /tickets/<id>/edit shows the form. POST saves the changes.
+@app.route("/tickets/<int:ticket_id>/edit", methods=["GET", "POST"])
+def edit_ticket(ticket_id):
+    connection = get_db_connection()
+    ticket = connection.execute(
+        "SELECT * FROM tickets WHERE id = ?",
+        (ticket_id,),
+    ).fetchone()
+
+    if ticket is None:
+        connection.close()
+        abort(404)
+
+    error = None
+
+    # POST means the user submitted the edited ticket.
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        subject = request.form.get("subject", "").strip()
+        description = request.form.get("description", "").strip()
+        status = request.form.get("status", "").strip()
+
+        if (
+            name == ""
+            or email == ""
+            or subject == ""
+            or description == ""
+            or status == ""
+        ):
+            error = "All fields are required."
+        elif not is_valid_email(email):
+            error = "Please enter a valid email address."
+        elif status not in ("Open", "Resolved"):
+            error = "Status must be Open or Resolved."
+        else:
+            connection.execute(
+                """
+                UPDATE tickets
+                SET name = ?, email = ?, subject = ?, description = ?, status = ?
+                WHERE id = ?
+                """,
+                (name, email, subject, description, status, ticket_id),
+            )
+            connection.commit()
+            connection.close()
+            return redirect(f"/tickets/{ticket_id}")
+
+        # Show the values just submitted when validation fails.
+        ticket = {
+            "id": ticket_id,
+            "name": name,
+            "email": email,
+            "subject": subject,
+            "description": description,
+            "status": status,
+        }
+
+    connection.close()
+    return render_template("edit_ticket.html", ticket=ticket, error=error)
+
+
 if __name__ == "__main__":
     init_db()
     # Start the local development server at http://127.0.0.1:5000.
