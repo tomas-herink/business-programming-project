@@ -2,9 +2,10 @@
 # Flask receives browser requests and returns HTML pages.
 # SQLite stores the tickets in a single local database file.
 
+import re
 import sqlite3
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request
 
 app = Flask(__name__)
 
@@ -40,10 +41,64 @@ def init_db():
     connection.close()
 
 
+def is_valid_email(email):
+    """Return True when the address looks like name@example.com."""
+    pattern = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    return re.fullmatch(pattern, email) is not None
+
+
 # GET / shows the homepage.
 @app.route("/")
 def home():
     return render_template("index.html")
+
+
+# GET /tickets/new shows the form. POST /tickets/new saves a ticket.
+@app.route("/tickets/new", methods=["GET", "POST"])
+def create_ticket():
+    error = None
+    # These values refill the form if the user needs to correct a mistake.
+    form_data = {
+        "name": "",
+        "email": "",
+        "subject": "",
+        "description": "",
+    }
+
+    # POST means the user submitted the form.
+    if request.method == "POST":
+        form_data["name"] = request.form.get("name", "").strip()
+        form_data["email"] = request.form.get("email", "").strip()
+        form_data["subject"] = request.form.get("subject", "").strip()
+        form_data["description"] = request.form.get("description", "").strip()
+
+        if (
+            form_data["name"] == ""
+            or form_data["email"] == ""
+            or form_data["subject"] == ""
+            or form_data["description"] == ""
+        ):
+            error = "All fields are required."
+        elif not is_valid_email(form_data["email"]):
+            error = "Please enter a valid email address."
+        else:
+            connection = get_db_connection()
+            # The ? placeholders keep user input out of the SQL text.
+            # Status is omitted so the database default "Open" is used.
+            connection.execute(
+                "INSERT INTO tickets (name, email, subject, description) VALUES (?, ?, ?, ?)",
+                (
+                    form_data["name"],
+                    form_data["email"],
+                    form_data["subject"],
+                    form_data["description"],
+                ),
+            )
+            connection.commit()
+            connection.close()
+            return redirect("/tickets")
+
+    return render_template("create_ticket.html", error=error, form_data=form_data)
 
 
 if __name__ == "__main__":

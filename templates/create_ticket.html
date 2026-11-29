@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Create Ticket - Support Tickets{% endblock %}
+
+{% block content %}
+<h1>Create Ticket</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/tickets/new">
+    <label for="name">Customer name</label>
+    <input type="text" id="name" name="name" value="{{ form_data.name }}" required>
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" value="{{ form_data.email }}" required>
+
+    <label for="subject">Subject</label>
+    <input type="text" id="subject" name="subject" value="{{ form_data.subject }}" required>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="6" required>{{ form_data.description }}</textarea>
+    <p id="char-count">0 characters</p>
+
+    <button type="submit">Submit ticket</button>
+</form>
+{% endblock %}
