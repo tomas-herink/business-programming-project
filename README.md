@@ -5,13 +5,13 @@ Users can read about the support service, submit a ticket, see the list of ticke
 open a ticket's detail page and edit it, including changing its status
 (Open, In Progress or Resolved).
 
-**Technologies:** Python, Flask, SQLite, HTML, CSS and JavaScript.
+**Technologies:** Python, Flask, SQLite, HTML, CSS, JavaScript and pytest.
 
 ## How to run
 
 You need Python 3.10 or newer.
 
-1. Open a terminal in this folder (`support-ticket-app`).
+1. Open a terminal in the project folder (`business-programming-project`).
 2. (Optional) Create and activate a virtual environment:
    - Windows: `python -m venv venv` then `venv\Scripts\activate`
    - macOS/Linux: `python3 -m venv venv` then `source venv/bin/activate`
@@ -39,11 +39,12 @@ The 11 automated tests use a temporary database, so they never change `tickets.d
 ## Project structure
 
 ```
-support-ticket-app/
+business-programming-project/
 ├── app.py               Flask routes, database and validation logic
 ├── tickets.db           SQLite database (one table: ticket)
-├── requirements.txt     Python packages needed
+├── requirements.txt     Python packages needed (Flask and pytest)
 ├── test_app.py          Automated tests (pytest)
+├── screenshots/         Screenshots of the tested pages
 ├── static/
 │   ├── style.css        Styling for all pages
 │   └── script.js        Character counter and form validation
