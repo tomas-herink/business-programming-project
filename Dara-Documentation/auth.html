@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Log in' }}{% endblock %}
+{% block content %}
+<section class="form-layout auth-layout">
+  <div class="form-heading">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> {{ 'CUSTOMER ACCOUNT' if mode == 'register' else 'WELCOME BACK' }}</p>
+    <h1>{{ 'Create your account' if mode == 'register' else 'Log in to Support Desk' }}</h1>
+    <p class="muted">{{ 'Register to submit requests and see your personal ticket history.' if mode == 'register' else 'Log in to view your tickets and follow their progress.' }}</p>
+  </div>
+  <form class="card form-card" method="post" data-validate>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    {% if mode == 'register' %}
+      <div class="field">
+        <label for="name">Name <span aria-hidden="true">*</span></label>
+        <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" inputmode="text" value="{{ values.get('name', '') }}">
+        <div class="field-hint">Numbers are not allowed in names.</div>
+      </div>
+    {% endif %}
+    <div class="field">
+      <label for="email">Email address <span aria-hidden="true">*</span></label>
+      <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ values.get('email', '') }}">
+    </div>
+    <div class="field">
+      <label for="password">Password <span aria-hidden="true">*</span></label>
+      <input id="password" name="password" type="password" required {% if mode == 'register' %}minlength="8" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}>
+      {% if mode == 'register' %}<div class="field-hint">Use at least 8 characters.</div>{% endif %}
+    </div>
+    <div class="form-actions">
+      <button class="button" type="submit">{{ 'Create account' if mode == 'register' else 'Log in' }}</button>
+      {% if mode == 'register' %}
+        <a class="button button-secondary" href="{{ url_for('login') }}">I already have an account</a>
+      {% else %}
+        <a class="button button-secondary" href="{{ url_for('register') }}">Create an account</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endblock %}

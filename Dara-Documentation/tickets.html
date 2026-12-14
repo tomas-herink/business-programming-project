@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}All tickets{% endblock %}
+{% block content %}
+<section class="page-heading heading-row ticket-heading">
+  <div><p class="eyebrow"><span class="eyebrow-dot"></span> YOUR SUPPORT SPACE</p><h1>My tickets</h1><p class="muted">Your support requests in one place. Search to find the one you need.</p></div>
+  <a class="button" href="{{ url_for('create_ticket') }}">＋ Create a ticket</a>
+</section>
+<form class="search-form" method="get" action="{{ url_for('ticket_list') }}" role="search">
+  <label class="sr-only" for="ticket-search">Search tickets</label>
+  <span class="search-icon" aria-hidden="true">⌕</span>
+  <input id="ticket-search" type="search" name="q" value="{{ query }}" placeholder="Search by ticket number, name, email or subject">
+  <button class="button" type="submit">Search tickets</button>
+  {% if query %}<a class="clear-search" href="{{ url_for('ticket_list') }}">Clear</a>{% endif %}
+</form>
+{% if tickets %}
+<div class="table-wrap card">
+  <table aria-label="Support tickets">
+    <thead><tr><th>Ticket</th><th>Customer</th><th>Subject</th><th>Status</th><th>Date created</th><th>Last updated</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td><a class="ticket-id" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}"><span class="ticket-hash">#</span>{{ ticket.id }}</a></td>
+        <td><span class="table-primary">{{ ticket.customer_name }}</span><span class="table-secondary">{{ ticket.email }}</span></td>
+        <td>{{ ticket.subject }}</td>
+        <td><span class="status status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+        <td class="date-cell">{{ ticket.created_at }}</td>
+        <td class="date-cell">{{ ticket.updated_at }}</td>
+        <td><div class="table-actions"><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">View</a><a href="{{ url_for('edit_ticket', ticket_id=ticket.id) }}">Edit details</a></div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state card">
+  <span class="empty-icon" aria-hidden="true">⌕</span>
+  <h2>{{ 'No matching tickets' if query else 'No tickets yet' }}</h2>
+  <p>{{ 'Try another search term or clear your search.' if query else 'When you submit a support request, it will appear here.' }}</p>
+  {% if not query %}<a class="button" href="{{ url_for('create_ticket') }}">Create your first ticket</a>{% else %}<a class="button button-secondary" href="{{ url_for('ticket_list') }}">View all tickets</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit ticket' if ticket else 'New ticket' }}{% endblock %}
+{% block content %}
+<section class="form-layout">
+  <div class="form-heading">
+    <a class="back-link" href="{{ url_for('ticket_detail', ticket_id=ticket.id) if ticket else url_for('home') }}">← {{ 'Back to ticket' if ticket else 'Back home' }}</a>
+    <p class="eyebrow">{{ 'TICKET #' ~ ticket.id if ticket else 'WE’RE HERE TO HELP' }}</p>
+    <h1>{{ 'Manage ticket' if ticket and is_admin else ('Edit your ticket' if ticket else 'Create a support ticket') }}</h1>
+    <p class="muted">{{ 'Update the ticket details and status.' if ticket and is_admin else ('Update your request details. Only support admins can change its status.' if ticket else 'Fill out the form and we’ll record your request.') }}</p>
+  </div>
+  <form class="card form-card" method="post" data-validate>
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+    <div class="field">
+      <label for="customer_name">Customer name <span aria-hidden="true">*</span></label>
+      <input id="customer_name" name="customer_name" type="text" required maxlength="120" autocomplete="name" inputmode="text" value="{{ values.get('customer_name', '') }}">
+      <div class="field-hint">Numbers are not allowed in names.</div>
+    </div>
+    <div class="field">
+      <label for="email">Email address <span aria-hidden="true">*</span></label>
+      <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="{{ values.get('email', '') }}">
+    </div>
+    <div class="field">
+      <label for="subject">Subject <span aria-hidden="true">*</span></label>
+      <input id="subject" name="subject" type="text" required maxlength="200" value="{{ values.get('subject', '') }}">
+    </div>
+    <div class="field">
+      <label for="description">Description <span aria-hidden="true">*</span></label>
+      <textarea id="description" name="description" rows="7" required maxlength="5000" data-character-count>{{ values.get('description', '') }}</textarea>
+      <div class="field-hint"><span>Include details that can help us understand your request.</span><span data-counter>0 / 5000</span></div>
+    </div>
+    {% if ticket and is_admin %}
+    <div class="field">
+      <label for="status">Ticket status <span aria-hidden="true">*</span></label>
+      <select id="status" name="status" required>
+        {% for status in ('Open', 'In Progress', 'Resolved') %}
+          <option value="{{ status }}" {% if values.get('status', ticket.status) == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="form-actions">
+      <button class="button" type="submit">{{ 'Save changes' if ticket else 'Submit ticket' }}</button>
+      <a class="button button-secondary" href="{{ url_for('ticket_detail', ticket_id=ticket.id) if ticket else url_for('ticket_list') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

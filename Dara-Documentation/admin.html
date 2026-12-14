@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<section class="page-heading heading-row ticket-heading">
+  <div><p class="eyebrow"><span class="eyebrow-dot"></span> SUPPORT MANAGEMENT</p><h1>Admin dashboard</h1><p class="muted">Review every request and update ticket statuses.</p></div>
+</section>
+<section class="admin-stats" aria-label="Ticket totals by status">
+  {% for status in statuses %}
+    <article class="card admin-stat">
+      <span class="status status-{{ status|lower|replace(' ', '-') }}">{{ status }}</span>
+      <strong>{{ counts[status] }}</strong>
+      <span class="muted">tickets</span>
+    </article>
+  {% endfor %}
+</section>
+<form class="search-form admin-search" method="get" action="{{ url_for('admin_dashboard') }}" role="search">
+  <label class="sr-only" for="admin-ticket-search">Search tickets</label>
+  <span class="search-icon" aria-hidden="true">⌕</span>
+  <input id="admin-ticket-search" type="search" name="q" value="{{ query }}" placeholder="Search by ticket number, customer, email or subject">
+  <label class="sr-only" for="status-filter">Filter by status</label>
+  <select id="status-filter" name="status">
+    <option value="">All statuses</option>
+    {% for status in statuses %}
+      <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+    {% endfor %}
+  </select>
+  <button class="button" type="submit">Filter</button>
+  {% if query or status_filter %}<a class="clear-search" href="{{ url_for('admin_dashboard') }}">Clear</a>{% endif %}
+</form>
+{% if tickets %}
+<div class="table-wrap card">
+  <table aria-label="All support tickets">
+    <thead><tr><th>Ticket</th><th>Customer</th><th>Subject</th><th>Status</th><th>Account</th><th>Last updated</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for ticket in tickets %}
+      <tr>
+        <td><a class="ticket-id" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}"><span class="ticket-hash">#</span>{{ ticket.id }}</a></td>
+        <td><span class="table-primary">{{ ticket.customer_name }}</span><span class="table-secondary">{{ ticket.email }}</span></td>
+        <td>{{ ticket.subject }}</td>
+        <td><span class="status status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></td>
+        <td>{{ ticket.account_name or 'Unassigned' }}</td>
+        <td class="date-cell">{{ ticket.updated_at }}</td>
+        <td><div class="table-actions"><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">View</a><a href="{{ url_for('edit_ticket', ticket_id=ticket.id) }}">Manage</a></div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state card">
+  <span class="empty-icon" aria-hidden="true">⌕</span>
+  <h2>{{ 'No matching tickets' if query or status_filter else 'No support tickets yet' }}</h2>
+  <p>{{ 'Adjust the search or status filter to see other tickets.' if query or status_filter else 'New customer requests will appear here.' }}</p>
+</div>
+{% endif %}
+{% endblock %}

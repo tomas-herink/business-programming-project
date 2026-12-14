@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span class="eyebrow-dot"></span> YOUR FRIENDLY SUPPORT DESK</p>
+    <h1>Good support<br>starts <span>right here.</span></h1>
+    <p class="lead">A question, a problem, or just need a hand? Sign in to send a request and keep track of it until it’s sorted.</p>
+    <div class="hero-actions">
+      {% if not g.user %}
+        <a class="button" href="{{ url_for('register') }}">Create your account</a>
+        <a class="button button-secondary" href="{{ url_for('login') }}">Log in</a>
+      {% elif g.user.role == 'admin' %}
+        <a class="button" href="{{ url_for('admin_dashboard') }}">Open admin dashboard</a>
+      {% else %}
+        <a class="button" href="{{ url_for('create_ticket') }}">Create a support ticket</a>
+        <a class="button button-secondary" href="{{ url_for('ticket_list') }}">View my tickets</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-card-top"><span class="hero-icon" aria-hidden="true">✳</span><span class="hero-card-label">HOW IT WORKS</span></div>
+    <h2>From question<br>to resolution.</h2>
+    <p>Customers see their own requests. Support admins can manage every ticket from a dedicated dashboard.</p>
+    <div class="hero-flow"><span>Submit a request</span><i></i><span>Track your ticket</span><i></i><span>Get it resolved</span></div>
+  </div>
+</section>
+<section class="steps-section">
+  <div class="section-heading"><div><p class="eyebrow">A BETTER WAY TO GET HELP</p><h2>Easy from the first click.</h2></div><p class="section-note">Everything you need to get support,<br>without the runaround.</p></div>
+  <div class="steps-grid">
+    <article class="step-card"><span class="step-number">01</span><span class="step-icon" aria-hidden="true">↗</span><h3>Tell us what’s up</h3><p>Share a few details so your request has everything it needs.</p><a href="{{ url_for('create_ticket') }}">Start a ticket <span aria-hidden="true">→</span></a></article>
+    <article class="step-card"><span class="step-number">02</span><span class="step-icon" aria-hidden="true">⌕</span><h3>Find it anytime</h3><p>Search your tickets by name, email, subject or ticket number.</p><a href="{{ url_for('ticket_list') }}">Browse tickets <span aria-hidden="true">→</span></a></article>
+    <article class="step-card"><span class="step-number">03</span><span class="step-icon" aria-hidden="true">✓</span><h3>Stay in the loop</h3><p>Check the latest status and update details whenever you need.</p><a href="{{ url_for('ticket_list') }}">Track a ticket <span aria-hidden="true">→</span></a></article>
+  </div>
+</section>
+{% endblock %}
